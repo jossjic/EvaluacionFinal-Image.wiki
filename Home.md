@@ -3,7 +3,12 @@
 **Tecnológico de Monterrey, Campus Puebla**  
 **Departamento de Computación**  
 **Equipo 4**  
-**Junio 2025**
+** 4 de Junio de 2025**
+
+**Integrantes del Equipo**
+José Juan Irene Cervantes - A01736671
+Luis Ángel Cruz García - A01736345
+Christian Raúl Jiménez Hernández - A01736302
 
 ---
 
@@ -113,7 +118,3 @@ La implementación de este sistema distribuido demostró que, utilizando recurso
 - **Arquitectura contenedorizada**: Migrar la solución a una **arquitectura de contenedores** como Docker o Kubernetes para escalabilidad automática.
 
 El sistema, tal como está implementado, cumple con los objetivos de rendimiento y eficiencia, demostrando que la **computación distribuida local** puede ser una alternativa viable y económica frente a soluciones en la nube, especialmente en tareas de procesamiento intensivo de imágenes.
-
----
-
-Este reporte abarca todos los aspectos solicitados en la actividad, detallando el proceso de implementación, resultados obtenidos y comparaciones de costos. ¿Hay alguna sección que quieras revisar o expandir aún más?
