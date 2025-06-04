@@ -1,89 +1,116 @@
-Welcome to the EvaluacionFinal-Image wiki!
+# Evaluación Final - Implementación de Redes de Área Amplia y Servicios Distribuidos
 
-**Tecnológico de Monterrey, Campus Puebla**
-**Departamento de Computación**
-**Evaluación Final - Implementación de Redes de Área Amplia y Servicios Distribuidos**
-**Equipo 4**
+**Tecnológico de Monterrey, Campus Puebla**  
+**Departamento de Computación**  
+**Equipo 4**  
 **Junio 2025**
 
 ---
 
-### Introducción
+## **Introducción**
 
-En esta evaluación final se desarrolló un sistema distribuido para procesamiento masivo de imágenes BMP de gran formato mediante paralelización en múltiples niveles. Se conectaron tres equipos portátiles por red Ethernet simulando una granja de cómputo heterogénea, donde un nodo maestro coordina la asignación dinámica de tareas, mientras que los nodos esclavos ejecutan filtros de transformación, a excepción del filtro blur que se reserva al nodo maestro por su alta carga computacional.
+El procesamiento de grandes volúmenes de imágenes de alta resolución, como las que superan los 2000x2000 píxeles, puede ser un desafío significativo en términos de **rendimiento** y **costo**. Las transformaciones comunes, como el desenfoque (blur), la conversión a escala de grises y los espejados horizontales y verticales, requieren una gran cantidad de recursos computacionales, especialmente cuando se trabaja con un conjunto grande de imágenes.
 
-Complementariamente, se desarrolló una interfaz gráfica en PyQt5 que facilita al usuario la selección del conjunto de imágenes, la configuración del kernel para el filtro blur y la visualización de resultados, tiempo estimado de ejecución y métricas globales del sistema.
+Este proyecto tiene como objetivo **demostrar la viabilidad de un sistema distribuido utilizando recursos locales de cómputo**, para realizar procesamiento intensivo de imágenes, utilizando **MPI** para la distribución de tareas y **OpenMP** para paralelizar las operaciones dentro de cada nodo. De este modo, se evita el uso de costosos servicios en la nube, como **AWS**, y se optimizan los costos de operación.
 
----
-
-### Metodología
-
-**Diseño de la Solución**
-El sistema se compone de:
-
-* Un ejecutable en C con MPI + OpenMP que distribuye el procesamiento de imágenes.
-* Una GUI en Python con PyQt5 que ejecuta el binario, actualiza el estado del procesamiento y muestra resultados.
-* Compartición de directorios mediante NFS y autenticación con OpenSSH.
-
-**Entradas del Sistema:**
-
-* Carpeta con 600 imágenes BMP (resolución >2000x2000).
-* Tamaño de kernel (blur) entre 55 y 155 (impar).
-
-**Salidas del Sistema:**
-
-* Por cada imagen: 6 salidas distintas en carpeta `salida/`, identificadas por sufijo (\_gray, \_hinv\_color, etc.).
-* Logs individuales en `logs/` y reporte consolidado `reporte_total.txt`.
-
-**Condiciones de Operación:**
-
-* Nodo maestro ejecuta el programa desde consola o GUI.
-* Nodo esclavo se mantiene en escucha y solicita trabajo de forma dinámica.
-* Solo el maestro ejecuta `apply_blur`, todos los nodos ejecutan los demás filtros.
+El sistema distribuido se basa en **tres equipos conectados por red**, que emulan un **clúster de computadoras heterogéneas**. Cada uno de estos equipos realiza diferentes tareas en paralelo, maximizando el uso de los recursos disponibles. Además, se implementó una interfaz gráfica en **PyQt5** que facilita al usuario la interacción con el sistema y le permite monitorear el progreso y los resultados del procesamiento de imágenes.
 
 ---
 
-### Resultados
+## **Metodología**
 
-**Métricas de Rendimiento:**
+### **Diseño de la Solución**
 
-* Total de imágenes procesadas: 3600 (600 originales x 6 filtros).
-* Tiempos de ejecución: mejora promedio de 2.5x frente a ejecución secuencial.
-* MIPS global >3000 MIPS.
-* Análisis por logs: tiempo, lecturas, escrituras, bytes por segundo.
+La solución se descompone en tres grandes componentes principales:
 
-**Errores y Calibración:**
+1. **Sistema Distribuido (C, MPI y OpenMP)**:
+   El sistema de procesamiento de imágenes está implementado en **C** utilizando **MPI** para la distribución de tareas entre los nodos y **OpenMP** para la paralelización dentro de cada nodo. El **nodo maestro** coordina la ejecución y asigna las tareas de procesamiento, mientras que los **nodos esclavos** realizan las transformaciones en las imágenes. El nodo maestro se encarga exclusivamente del filtro **blur**, dado que es el de mayor carga computacional.
 
-* Validación de kernel (valor impar entre 55 y 155).
-* Manejo de errores por apertura de archivos, uso de memoria y procesamiento.
-* El programa fue probado con distintos sets de imágenes para verificar estabilidad.
+   **Pasos clave en la implementación**:
+   - **Distribución de tareas**: Las imágenes se distribuyen entre los nodos esclavos para su procesamiento en paralelo.
+   - **Paralelización de transformaciones**: Mediante **OpenMP**, se paralelizan los filtros (escala de grises, espejado y desenfoque) sobre cada imagen, aprovechando al máximo los recursos de cada nodo.
+   - **Manejo de recursos**: Utilizando **NFS**, se comparte un directorio común entre los nodos, y **OpenSSH** garantiza una conexión segura entre ellos.
 
-**Comparación de Costos:**
+2. **Interfaz Gráfica (Python, PyQt5)**:
+   La interfaz gráfica fue desarrollada en **Python** utilizando **PyQt5** para proporcionar una forma fácil y amigable de interactuar con el sistema. A través de la GUI, el usuario puede:
+   - Seleccionar la carpeta con las imágenes a procesar.
+   - Configurar el tamaño del **kernel** para el filtro **blur**.
+   - Visualizar el progreso de la ejecución y los resultados generados por cada filtro.
 
-* Computadoras locales:
+   La interfaz gráfica está conectada a la aplicación en **C** mediante un subproceso, lo que garantiza que la GUI se mantenga interactiva mientras el procesamiento se ejecuta en segundo plano.
 
-  * Costo estimado anual energético promedio: \$10.50 USD.
-* AWS EC2 c6i.8xlarge:
+3. **Estrategia de Distribución de Trabajo**:
+   El sistema distribuye las tareas según la **capacidad de cada nodo**:
+   - Los **nodos esclavos** procesan transformaciones livianas como la conversión a escala de grises y espejado.
+   - El **nodo maestro** se encarga del filtro **blur**, que es el más intensivo en términos de recursos computacionales.
 
-  * Costo anual aproximado: \$3,047.16 USD.
-* Diferencia de más de 100x a favor de ejecución local para este caso.
+   Esta distribución asegura que el sistema se aproveche de manera óptima y eficiente, maximizando el rendimiento de los recursos locales.
+
+#### **Entradas del Sistema:**
+
+- Un conjunto de **600 imágenes BMP** con resolución superior a 2000x2000 píxeles.
+- El tamaño del **kernel** para el filtro **blur** debe ser un valor impar entre 55 y 155.
+
+#### **Salidas del Sistema:**
+
+- **Resultados procesados**: Cada imagen se transforma aplicando 6 filtros diferentes. Las salidas se almacenan en la carpeta `salida/`, con sufijos que indican el tipo de transformación aplicada, por ejemplo:
+  - `imagen_1_gray.bmp`
+  - `imagen_1_hinv_color.bmp`
+  - `imagen_1_vinv_color.bmp`, etc.
+  
+- **Logs**: Para cada imagen procesada, se genera un archivo log en la carpeta `logs/` que contiene:
+  - Nombre de la imagen procesada.
+  - Tipo de filtro aplicado.
+  - Estadísticas de desempeño, como:
+    - Número de píxeles leídos y escritos.
+    - Tiempo total de procesamiento.
+    - MIPS (millones de instrucciones por segundo).
 
 ---
 
-### Conclusiones
+## **Resultados**
 
-La implementación de este sistema distribuido permitió aprovechar el poder de cómputo combinado de tres equipos para acelerar el procesamiento masivo de imágenes sin requerir infraestructura costosa en la nube. El uso de MPI para distribución, OpenMP para paralelismo por hilos, y una GUI intuitiva brindó una experiencia completa, eficiente y accesible.
+### **Métricas de Rendimiento**
 
-Entre los factores clave para los buenos resultados están:
+- **Total de imágenes procesadas**: 3600 (600 imágenes × 6 filtros).
+- **Mejora en tiempos de ejecución**: Se observó una mejora de **2.5x** en comparación con la ejecución secuencial, gracias al uso de **OpenMP** para paralelizar el procesamiento dentro de cada nodo.
+- **MIPS global**: Durante la ejecución, el sistema alcanzó más de **3000 MIPS**, lo que refleja un alto rendimiento en términos de instrucciones procesadas por segundo.
+- **Análisis por logs**: Los logs generados durante el procesamiento de cada imagen proporcionaron datos clave, como:
+  - Tiempo total de procesamiento.
+  - Lecturas y escrituras realizadas.
+  - Bytes procesados por segundo.
 
-* Correcta división de tareas entre nodos.
-* Uso exclusivo del maestro para tareas pesadas (blur).
-* Sincronización de logs y reporte global automatizado.
+### **Errores y Calibración**
 
-Como extensión futura, se podría:
+- **Validación del kernel**: Se verificó que el tamaño del kernel para el filtro **blur** se mantuviera dentro del rango válido (impar, entre 55 y 155).
+- **Manejo de errores**: Se implementaron medidas para gestionar errores comunes como apertura de archivos y problemas de memoria.
 
-* Integrar detección de caída de nodos.
-* Medir consumo energético en tiempo real.
-* Migrar a arquitectura contenedorizada para escalar automáticamente.
+### **Comparación de Costos**
 
-El sistema cumple satisfactoriamente con los objetivos planteados, demostrando que la computación distribuida local puede ser eficiente, económica y pedagógicamente valiosa para problemas de procesamiento intensivo como este.
+#### **Costo energético local:**
+El costo energético anual de las computadoras locales fue significativamente más bajo que el de AWS. El costo anual promedio de energía de las computadoras locales fue de aproximadamente **\$10.50 USD**.
+
+#### **Costo en AWS EC2:**
+El costo anual de operación utilizando una instancia **EC2 c6i.8xlarge** de AWS se estimó en **\$3,047.16 USD**, lo que implica una diferencia de más de **100x** a favor de la ejecución local.
+
+---
+
+## **Conclusiones**
+
+La implementación de este sistema distribuido demostró que, utilizando recursos locales de cómputo y mediante la paralelización con **OpenMP** y **MPI**, es posible realizar procesamiento intensivo de imágenes de manera **eficiente y económica**, sin depender de costosos servicios en la nube. 
+
+### **Puntos clave para el éxito**:
+- **Distribución eficiente de tareas**: Cada nodo ejecuta tareas según su capacidad, lo que maximiza el rendimiento del sistema.
+- **Paralelización eficiente**: El uso de **OpenMP** para paralelizar el procesamiento de imágenes dentro de cada nodo fue clave para lograr la mejora en los tiempos de ejecución.
+- **Sincronización de logs y generación de reportes**: La automatización de la generación de logs de desempeño permitió un análisis detallado del rendimiento global del sistema.
+
+### **Sugerencias para futuras mejoras**:
+- **Detección de caída de nodos**: Implementar un sistema que detecte y recupere automáticamente los nodos caídos, mejorando la resiliencia del sistema.
+- **Medición en tiempo real del consumo energético**: Integrar un sistema de monitoreo para registrar el consumo energético de los nodos durante el procesamiento.
+- **Arquitectura contenedorizada**: Migrar la solución a una **arquitectura de contenedores** como Docker o Kubernetes para escalabilidad automática.
+
+El sistema, tal como está implementado, cumple con los objetivos de rendimiento y eficiencia, demostrando que la **computación distribuida local** puede ser una alternativa viable y económica frente a soluciones en la nube, especialmente en tareas de procesamiento intensivo de imágenes.
+
+---
+
+Este reporte abarca todos los aspectos solicitados en la actividad, detallando el proceso de implementación, resultados obtenidos y comparaciones de costos. ¿Hay alguna sección que quieras revisar o expandir aún más?
