@@ -59,6 +59,15 @@ Esta distribución asegura que el sistema aproveche de manera óptima los recurs
 - Un conjunto de **600 imágenes BMP** con resolución superior a 2000x2000 píxeles.
 - El tamaño del **kernel** para el filtro **blur** debe ser un valor impar entre 55 y 155.
 
+## **Descripción del Código**
+
+El código se organiza en dos archivos principales: `main.c` y `filtros_img.h`. A continuación, se detalla la implementación de cada filtro y su correspondiente procesamiento.
+
+### **Filtros Aplicados:**
+
+1. **Escala de Grises (`to_grayscale`)**:
+Este filtro convierte una imagen en formato BMP a escala de grises. La conversión se realiza utilizando la fórmula ponderada de luminosidad:
+
 En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
 
 2. **Espejo Horizontal a Color (`mirror_horizontal_color`)**:
@@ -76,50 +85,34 @@ Este filtro sigue una lógica similar a `mirror_horizontal_gray`, pero aplica un
 6. **Desenfoque (`apply_blur`)**:
 El filtro de desenfoque se realiza mediante una técnica de convolución separable. Primero se aplica un desenfoque horizontal en la imagen (promedio de píxeles vecinos a lo largo del eje X), y luego un desenfoque vertical (promedio de píxeles vecinos a lo largo del eje Y). Este proceso se repite para cada píxel de la imagen, manteniendo el padding intacto. La función permite que el tamaño del kernel de desenfoque sea ajustable, con un valor que puede variar entre 55 y 155 (siempre impar). Esta operación es computacionalmente intensiva, por lo que se reserva para el nodo maestro en el sistema distribuido.
 
-### **Manejo de Archivos y Logs:**
 
-Cada filtro genera un archivo de log que contiene información sobre el rendimiento del procesamiento, incluyendo:
-
-- Nombre del archivo procesado.
-- Tipo de filtro aplicado.
-- Número de lecturas y escrituras realizadas.
-- Tiempo total de procesamiento.
-- MIPS alcanzados (millones de instrucciones por segundo).
-- Bytes procesados por segundo.
-
-Esta información se guarda en archivos de texto dentro de la carpeta `logs/`, y se utiliza para generar un reporte total con los resultados consolidados de todas las transformaciones realizadas sobre las imágenes.
-
-### **Funcionamiento General del Código:**
+### **Código Principal Paralelizado:**
 
 1. **Lectura de Imágenes**: 
-El archivo `main.c` se encarga de explorar la carpeta de entrada (`img/`) y leer hasta 100 imágenes en formato BMP. Estas imágenes se almacenan en un arreglo dinámico para su posterior procesamiento.
+El archivo `main.c` se encarga de explorar la carpeta de entrada (`img/`) y leer hasta 600 imágenes en formato BMP. Estas imágenes se almacenan en un arreglo dinámico para su posterior procesamiento.
 
 2. **Paralelización con OpenMP**: 
 La directiva `#pragma omp parallel for` se utiliza para paralelizar el procesamiento de las imágenes. Esto permite que cada filtro sea aplicado a varias imágenes simultáneamente, aprovechando múltiples hilos en cada máquina.
 
-3. **Asignación de Tareas**:
-En el sistema distribuido, las imágenes se distribuyen entre los nodos esclavos para su procesamiento. El nodo maestro es el encargado de aplicar el filtro de desenfoque, mientras que los nodos esclavos manejan los filtros más ligeros, como la conversión a escala de grises y los espejados.
-
-4. **Generación de Reportes**:
-Al finalizar el procesamiento de todas las imágenes, el sistema genera un archivo `reporte_total.txt` que consolida los resultados de todos los logs generados. Este archivo incluye las métricas globales del sistema, como el número total de lecturas y escrituras, las instrucciones totales, el tiempo total de ejecución, los MIPS globales y los bytes procesados por segundo.
+3. **Generación de Reportes**:
+Al finalizar el procesamiento de todas las imágenes, el sistema genera un archivo `reporte_total.txt` que consolida los resultados de todos los logs generados. Este archivo incluye las métricas globales del sistema, descritas más adelante.
 
 Este enfoque modular permite aplicar distintas transformaciones a cada imagen de manera eficiente y controlada, asegurando que los recursos del sistema se aprovechen al máximo y que el procesamiento se realice de forma distribuida y paralelizada.
-En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
 
-2. **Espejo Horizontal a Color (`mirror_horizontal_color`)**:
-Este filtro realiza un espejado horizontal de la imagen en color. Para cada fila de la imagen, los píxeles se invierten horizontalmente, manteniendo el padding de cada fila intacto. Los resultados de este filtro se guardan en una nueva imagen BMP, manteniendo el formato y las características originales de la imagen.
+### **Manejo de archivos con procesos del sistema operativo y wrapper:**
 
-3. **Espejo Vertical a Color (`mirror_vertical_color`)**:
-Similar al filtro anterior, este realiza un espejado vertical de la imagen. En este caso, las filas de la imagen se invierten en orden de abajo hacia arriba. Este filtro también respeta el padding de las filas y asegura que las imágenes resultantes mantengan la integridad del formato BMP.
+Se utilizan dos scripts esenciales para optimizar la gestión de archivos y la ejecución del procesamiento de imágenes:
 
-4. **Espejo Horizontal en Escala de Grises (`mirror_horizontal_gray`)**:
-Este filtro primero convierte la imagen a escala de grises utilizando la función `to_grayscale()`, y luego aplica el filtro de espejado horizontal. Se genera una imagen temporal en escala de grises antes de aplicar el espejado, y finalmente, se elimina la imagen intermedia.
+1. **Script de Compresión de Archivos (`comprimir_destino.sh`)**:  
+   Este script busca archivos `.bmp` en el directorio de destino, los comprime en archivos ZIP en grupos de 10 y elimina los archivos originales tras la compresión exitosa. Todo el proceso se registra en un archivo de log, lo que permite llevar un control del estado de la compresión y detectar errores en el proceso.
 
-5. **Espejo Vertical en Escala de Grises (`mirror_vertical_gray`)**:
-Este filtro sigue una lógica similar a `mirror_horizontal_gray`, pero aplica un espejo vertical en lugar de horizontal. La imagen se convierte a escala de grises antes de aplicar el espejado vertical, y al igual que en el filtro anterior, se elimina el archivo temporal generado.
+2. **Script Wrapper para el Procesador de Imágenes (`procesador_wrapper.sh`)**:  
+   Este script detecta la arquitectura de la máquina (x86 o ARM) y ejecuta el binario adecuado para la arquitectura del sistema. Si la arquitectura no es reconocida, el script muestra un error y termina la ejecución. Esto garantiza que el sistema de procesamiento de imágenes se ejecute correctamente en nodos con diferentes arquitecturas.
 
-6. **Desenfoque (`apply_blur`)**:
-El filtro de desenfoque se realiza mediante una técnica de convolución separable. Primero se aplica un desenfoque horizontal en la imagen (promedio de píxeles vecinos a lo largo del eje X), y luego un desenfoque vertical (promedio de píxeles vecinos a lo largo del eje Y). Este proceso se repite para cada píxel de la imagen, manteniendo el padding intacto. La función permite que el tamaño del kernel de desenfoque sea ajustable, con un valor que puede variar entre 55 y 155 (siempre impar). Esta operación es computacionalmente intensiva, por lo que se reserva para el nodo maestro en el sistema distribuido.
+Ambos scripts automatizan tareas clave, mejorando la eficiencia y la gestión del sistema de procesamiento de imágenes distribuido.
+
+
+Dentro del nodo maestro
 
 ### **Manejo de Archivos y Logs:**
 
@@ -134,21 +127,6 @@ Cada filtro genera un archivo de log que contiene información sobre el rendimie
 
 Esta información se guarda en archivos de texto dentro de la carpeta `logs/`, y se utiliza para generar un reporte total con los resultados consolidados de todas las transformaciones realizadas sobre las imágenes.
 
-### **Funcionamiento General del Código:**
-
-1. **Lectura de Imágenes**: 
-El archivo `main.c` se encarga de explorar la carpeta de entrada (`img/`) y leer hasta 100 imágenes en formato BMP. Estas imágenes se almacenan en un arreglo dinámico para su posterior procesamiento.
-
-2. **Paralelización con OpenMP**: 
-La directiva `#pragma omp parallel for` se utiliza para paralelizar el procesamiento de las imágenes. Esto permite que cada filtro sea aplicado a varias imágenes simultáneamente, aprovechando múltiples hilos en cada máquina.
-
-3. **Asignación de Tareas**:
-En el sistema distribuido, las imágenes se distribuyen entre los nodos esclavos para su procesamiento. El nodo maestro es el encargado de aplicar el filtro de desenfoque, mientras que los nodos esclavos manejan los filtros más ligeros, como la conversión a escala de grises y los espejados.
-
-4. **Generación de Reportes**:
-Al finalizar el procesamiento de todas las imágenes, el sistema genera un archivo `reporte_total.txt` que consolida los resultados de todos los logs generados. Este archivo incluye las métricas globales del sistema, como el número total de lecturas y escrituras, las instrucciones totales, el tiempo total de ejecución, los MIPS globales y los bytes procesados por segundo.
-
-Este enfoque modular permite aplicar distintas transformaciones a cada imagen de manera eficiente y controlada, asegurando que los recursos del sistema se aprovechen al máximo y que el procesamiento se realice de forma distribuida y paralelizada.
 
 #### **Salidas del Sistema:**
 
