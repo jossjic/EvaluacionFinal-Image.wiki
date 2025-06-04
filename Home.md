@@ -199,3 +199,12 @@ Uno de los aspectos más interesantes que observer fue diseñar una arquitectura
 Además, la integración de una GUI en PyQt5 mejoró la experiencia de usuario y me permitió trabajar en la interoperabilidad entre Python y C, manteniendo la interfaz responsiva pese al procesamiento en segundo plano. Como estudiante, este proyecto me ayudó a consolidar habilidades técnicas, pero también a desarrollar una perspectiva más crítica sobre la toma de decisiones en arquitectura de sistemas, priorizando rendimiento, consumo energético y escalabilidad.
 
 Por tal razón, durenta este proyecto aprendí que los sistemas distribuidos locales bien diseñados son una alternativa viable y poderosa para tareas de procesamiento intensivo, y mtivado con seguir perfeccionando este tipo de soluciones en proyectos futuros.
+
+
+José Juan Irene Cervantes
+
+En mi opinión, este fue un proyecto bastante interesante. Al inicio se sentía como un desafío mucho mayor, considerando que íbamos a utilizar dispositivos de red físicos, paralelización y procesamiento de imágenes, pero con el tiempo me di cuenta de que, progresando poco a poco y esforzándote, puedes conseguir lo que sea.
+
+Lo que más disfruté fue combinar distintas áreas de la computación que pocas veces se trabajan en conjunto: desde la programación paralela con OpenMP, hasta la comunicación entre nodos usando MPI, pasando por la virtualización de sistemas y el manejo de archivos mediante scripts en bash. Fue un proyecto divertido y retador, especialmente por la parte de la coordinación entre nodos y el control de cargas de trabajo según la capacidad de cada máquina.
+
+Me hubiera gustado tener la oportunidad de escalar este sistema a un entorno más amplio, con más computadoras y diferentes tipos de tareas, no solo procesamiento de imágenes. Creo que este tipo de arquitectura distribuida tiene un gran potencial para ser aplicada en otras áreas, como simulaciones científicas, análisis de datos o sistemas de recomendación. Este proyecto reforzó mi interés por seguir explorando el campo de los sistemas distribuidos y la computación paralela.
