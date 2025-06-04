@@ -201,7 +201,7 @@ Además, la integración de una GUI en PyQt5 mejoró la experiencia de usuario y
 Por tal razón, durenta este proyecto aprendí que los sistemas distribuidos locales bien diseñados son una alternativa viable y poderosa para tareas de procesamiento intensivo, y mtivado con seguir perfeccionando este tipo de soluciones en proyectos futuros.
 
 
-José Juan Irene Cervantes
+***José Juan Irene Cervantes***
 
 En mi opinión, este fue un proyecto bastante interesante. Al inicio se sentía como un desafío mucho mayor, considerando que íbamos a utilizar dispositivos de red físicos, paralelización y procesamiento de imágenes, pero con el tiempo me di cuenta de que, progresando poco a poco y esforzándote, puedes conseguir lo que sea.
 
@@ -209,7 +209,7 @@ Lo que más disfruté fue combinar distintas áreas de la computación que pocas
 
 Me hubiera gustado tener la oportunidad de escalar este sistema a un entorno más amplio, con más computadoras y diferentes tipos de tareas, no solo procesamiento de imágenes. Creo que este tipo de arquitectura distribuida tiene un gran potencial para ser aplicada en otras áreas, como simulaciones científicas, análisis de datos o sistemas de recomendación. Este proyecto reforzó mi interés por seguir explorando el campo de los sistemas distribuidos y la computación paralela.
 
-Luis Angel Cruz García
+***Luis Angel Cruz García***
 
 El proyecto abarcó diferentes temas, por lo que fue retador y dejó un gran aprendizaje, desde la primera parte de transformaciones locales paralelizadas, hasta pasar a un sistema distribuido, comprendí diferentes conceptos, como transformaciones hechas desde un nivel más bajo de código, hasta comprender la conexión de varias computadoras y poder controlar el proceso desde una interfaz gráfica.
 
