@@ -213,6 +213,6 @@ Luis Angel Cruz García
 
 El proyecto abarcó diferentes temas, por lo que fue retador y dejó un gran aprendizaje, desde la primera parte de transformaciones locales paralelizadas, hasta pasar a un sistema distribuido, comprendí diferentes conceptos, como transformaciones hechas desde un nivel más bajo de código, hasta comprender la conexión de varias computadoras y poder controlar el proceso desde una interfaz gráfica.
 
-Sin dejar de lado que pude notar el impacto de las características de hardaware de los equipos de manera más directa, buscando maneras de aprovechar dichas características al máximo.
+Sin dejar de lado que pude notar el impacto de las características de hardware de los equipos de manera más directa, buscando maneras de aprovechar dichas características al máximo.
 
 Por último, quiero mencionar que el uso de máquinas virtuales y dispositivos de redes, me ayudar a reforzar otras áreas de estudio, como lo es el uso de Linux y la correcta conexión entre dispositivos a través de una red. En cuanto a trabajo a futuro, se podría escalar el proyecto a utilizar sistemas en la nube o aumentar el número de computadoras conectadas, para de esta manera, también poder incrementar la carga y disminuir los tiempos.
