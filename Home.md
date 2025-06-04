@@ -32,10 +32,10 @@ Este proyecto no solo explora las capacidades de paralelización en entornos loc
 La solución se descompone en tres grandes componentes principales:
 
 1. **Sistema Distribuido (C, MPI y OpenMP)**:
-   El sistema de procesamiento de imágenes está implementado en **C** utilizando **MPI** para la distribución de tareas entre los nodos y **OpenMP** para la paralelización dentro de cada nodo. El **nodo maestro** coordina la ejecución y asigna las tareas de procesamiento, mientras que los **nodos esclavos** realizan las transformaciones en las imágenes. El nodo maestro se encarga exclusivamente del filtro **blur**, dado que es el de mayor carga computacional.
+   El sistema de procesamiento de imágenes está implementado en **C** utilizando **MPI** para la distribución de tareas entre los nodos y **OpenMP** para la paralelización dentro de cada nodo. El **nodo maestro** coordina la ejecución, asigna las tareas de procesamiento, despliega la interfaz y procesa, mientras que los **nodos esclavos** se concentran en las transformaciones en las imágenes, exlcusivamente.
 
    **Pasos clave en la implementación**:
-   - **Distribución de tareas**: Las imágenes se distribuyen entre los nodos esclavos para su procesamiento en paralelo.
+   - **Distribución de tareas**: Las imágenes se distribuyen entre los nodos para su procesamiento en paralelo.
    - **Paralelización de transformaciones**: Mediante **OpenMP**, se paralelizan los filtros (escala de grises, espejado y desenfoque) sobre cada imagen, aprovechando al máximo los recursos de cada nodo.
    - **Manejo de recursos**: Utilizando **NFS**, se comparte un directorio común entre los nodos, y **OpenSSH** garantiza una conexión segura entre ellos.
 
@@ -49,15 +49,106 @@ La solución se descompone en tres grandes componentes principales:
 
 3. **Estrategia de Distribución de Trabajo**:
    El sistema distribuye las tareas según la **capacidad de cada nodo**:
-   - Los **nodos esclavos** procesan transformaciones livianas como la conversión a escala de grises y espejado.
-   - El **nodo maestro** se encarga del filtro **blur**, que es el más intensivo en términos de recursos computacionales.
+   - Los **nodos esclavos** trabajan con *4 hilos* coordinados por **OpenMP** y 1 proceso coordinado por *MPI*.
+   - El **nodo maestro** trabajan con *20 hilos* coordinados por **OpenMP** y 11 procesos coordinados por *MPI*.
 
-   Esta distribución asegura que el sistema se aproveche de manera óptima y eficiente, maximizando el rendimiento de los recursos locales.
+Esta distribución asegura que el sistema aproveche de manera óptima los recursos de cómputo disponibles, maximizando la eficiencia y minimizando el tiempo de ejecución. Sin embargo, si el objetivo fuera priorizar el ahorro energético, se podría considerar redistribuir más procesos hacia los nodos esclavos, que, aunque tienen un menor consumo energético, requieren más tiempo para completar los procesos. De este modo, se equilibraría el rendimiento con el consumo de energía, priorizando la eficiencia energética a costa de un incremento en los tiempos de procesamiento.
 
 #### **Entradas del Sistema:**
 
 - Un conjunto de **600 imágenes BMP** con resolución superior a 2000x2000 píxeles.
 - El tamaño del **kernel** para el filtro **blur** debe ser un valor impar entre 55 y 155.
+
+En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
+
+2. **Espejo Horizontal a Color (`mirror_horizontal_color`)**:
+Este filtro realiza un espejado horizontal de la imagen en color. Para cada fila de la imagen, los píxeles se invierten horizontalmente, manteniendo el padding de cada fila intacto. Los resultados de este filtro se guardan en una nueva imagen BMP, manteniendo el formato y las características originales de la imagen.
+
+3. **Espejo Vertical a Color (`mirror_vertical_color`)**:
+Similar al filtro anterior, este realiza un espejado vertical de la imagen. En este caso, las filas de la imagen se invierten en orden de abajo hacia arriba. Este filtro también respeta el padding de las filas y asegura que las imágenes resultantes mantengan la integridad del formato BMP.
+
+4. **Espejo Horizontal en Escala de Grises (`mirror_horizontal_gray`)**:
+Este filtro primero convierte la imagen a escala de grises utilizando la función `to_grayscale()`, y luego aplica el filtro de espejado horizontal. Se genera una imagen temporal en escala de grises antes de aplicar el espejado, y finalmente, se elimina la imagen intermedia.
+
+5. **Espejo Vertical en Escala de Grises (`mirror_vertical_gray`)**:
+Este filtro sigue una lógica similar a `mirror_horizontal_gray`, pero aplica un espejo vertical en lugar de horizontal. La imagen se convierte a escala de grises antes de aplicar el espejado vertical, y al igual que en el filtro anterior, se elimina el archivo temporal generado.
+
+6. **Desenfoque (`apply_blur`)**:
+El filtro de desenfoque se realiza mediante una técnica de convolución separable. Primero se aplica un desenfoque horizontal en la imagen (promedio de píxeles vecinos a lo largo del eje X), y luego un desenfoque vertical (promedio de píxeles vecinos a lo largo del eje Y). Este proceso se repite para cada píxel de la imagen, manteniendo el padding intacto. La función permite que el tamaño del kernel de desenfoque sea ajustable, con un valor que puede variar entre 55 y 155 (siempre impar). Esta operación es computacionalmente intensiva, por lo que se reserva para el nodo maestro en el sistema distribuido.
+
+### **Manejo de Archivos y Logs:**
+
+Cada filtro genera un archivo de log que contiene información sobre el rendimiento del procesamiento, incluyendo:
+
+- Nombre del archivo procesado.
+- Tipo de filtro aplicado.
+- Número de lecturas y escrituras realizadas.
+- Tiempo total de procesamiento.
+- MIPS alcanzados (millones de instrucciones por segundo).
+- Bytes procesados por segundo.
+
+Esta información se guarda en archivos de texto dentro de la carpeta `logs/`, y se utiliza para generar un reporte total con los resultados consolidados de todas las transformaciones realizadas sobre las imágenes.
+
+### **Funcionamiento General del Código:**
+
+1. **Lectura de Imágenes**: 
+El archivo `main.c` se encarga de explorar la carpeta de entrada (`img/`) y leer hasta 100 imágenes en formato BMP. Estas imágenes se almacenan en un arreglo dinámico para su posterior procesamiento.
+
+2. **Paralelización con OpenMP**: 
+La directiva `#pragma omp parallel for` se utiliza para paralelizar el procesamiento de las imágenes. Esto permite que cada filtro sea aplicado a varias imágenes simultáneamente, aprovechando múltiples hilos en cada máquina.
+
+3. **Asignación de Tareas**:
+En el sistema distribuido, las imágenes se distribuyen entre los nodos esclavos para su procesamiento. El nodo maestro es el encargado de aplicar el filtro de desenfoque, mientras que los nodos esclavos manejan los filtros más ligeros, como la conversión a escala de grises y los espejados.
+
+4. **Generación de Reportes**:
+Al finalizar el procesamiento de todas las imágenes, el sistema genera un archivo `reporte_total.txt` que consolida los resultados de todos los logs generados. Este archivo incluye las métricas globales del sistema, como el número total de lecturas y escrituras, las instrucciones totales, el tiempo total de ejecución, los MIPS globales y los bytes procesados por segundo.
+
+Este enfoque modular permite aplicar distintas transformaciones a cada imagen de manera eficiente y controlada, asegurando que los recursos del sistema se aprovechen al máximo y que el procesamiento se realice de forma distribuida y paralelizada.
+En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
+
+2. **Espejo Horizontal a Color (`mirror_horizontal_color`)**:
+Este filtro realiza un espejado horizontal de la imagen en color. Para cada fila de la imagen, los píxeles se invierten horizontalmente, manteniendo el padding de cada fila intacto. Los resultados de este filtro se guardan en una nueva imagen BMP, manteniendo el formato y las características originales de la imagen.
+
+3. **Espejo Vertical a Color (`mirror_vertical_color`)**:
+Similar al filtro anterior, este realiza un espejado vertical de la imagen. En este caso, las filas de la imagen se invierten en orden de abajo hacia arriba. Este filtro también respeta el padding de las filas y asegura que las imágenes resultantes mantengan la integridad del formato BMP.
+
+4. **Espejo Horizontal en Escala de Grises (`mirror_horizontal_gray`)**:
+Este filtro primero convierte la imagen a escala de grises utilizando la función `to_grayscale()`, y luego aplica el filtro de espejado horizontal. Se genera una imagen temporal en escala de grises antes de aplicar el espejado, y finalmente, se elimina la imagen intermedia.
+
+5. **Espejo Vertical en Escala de Grises (`mirror_vertical_gray`)**:
+Este filtro sigue una lógica similar a `mirror_horizontal_gray`, pero aplica un espejo vertical en lugar de horizontal. La imagen se convierte a escala de grises antes de aplicar el espejado vertical, y al igual que en el filtro anterior, se elimina el archivo temporal generado.
+
+6. **Desenfoque (`apply_blur`)**:
+El filtro de desenfoque se realiza mediante una técnica de convolución separable. Primero se aplica un desenfoque horizontal en la imagen (promedio de píxeles vecinos a lo largo del eje X), y luego un desenfoque vertical (promedio de píxeles vecinos a lo largo del eje Y). Este proceso se repite para cada píxel de la imagen, manteniendo el padding intacto. La función permite que el tamaño del kernel de desenfoque sea ajustable, con un valor que puede variar entre 55 y 155 (siempre impar). Esta operación es computacionalmente intensiva, por lo que se reserva para el nodo maestro en el sistema distribuido.
+
+### **Manejo de Archivos y Logs:**
+
+Cada filtro genera un archivo de log que contiene información sobre el rendimiento del procesamiento, incluyendo:
+
+- Nombre del archivo procesado.
+- Tipo de filtro aplicado.
+- Número de lecturas y escrituras realizadas.
+- Tiempo total de procesamiento.
+- MIPS alcanzados (millones de instrucciones por segundo).
+- Bytes procesados por segundo.
+
+Esta información se guarda en archivos de texto dentro de la carpeta `logs/`, y se utiliza para generar un reporte total con los resultados consolidados de todas las transformaciones realizadas sobre las imágenes.
+
+### **Funcionamiento General del Código:**
+
+1. **Lectura de Imágenes**: 
+El archivo `main.c` se encarga de explorar la carpeta de entrada (`img/`) y leer hasta 100 imágenes en formato BMP. Estas imágenes se almacenan en un arreglo dinámico para su posterior procesamiento.
+
+2. **Paralelización con OpenMP**: 
+La directiva `#pragma omp parallel for` se utiliza para paralelizar el procesamiento de las imágenes. Esto permite que cada filtro sea aplicado a varias imágenes simultáneamente, aprovechando múltiples hilos en cada máquina.
+
+3. **Asignación de Tareas**:
+En el sistema distribuido, las imágenes se distribuyen entre los nodos esclavos para su procesamiento. El nodo maestro es el encargado de aplicar el filtro de desenfoque, mientras que los nodos esclavos manejan los filtros más ligeros, como la conversión a escala de grises y los espejados.
+
+4. **Generación de Reportes**:
+Al finalizar el procesamiento de todas las imágenes, el sistema genera un archivo `reporte_total.txt` que consolida los resultados de todos los logs generados. Este archivo incluye las métricas globales del sistema, como el número total de lecturas y escrituras, las instrucciones totales, el tiempo total de ejecución, los MIPS globales y los bytes procesados por segundo.
+
+Este enfoque modular permite aplicar distintas transformaciones a cada imagen de manera eficiente y controlada, asegurando que los recursos del sistema se aprovechen al máximo y que el procesamiento se realice de forma distribuida y paralelizada.
 
 #### **Salidas del Sistema:**
 
