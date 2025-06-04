@@ -66,9 +66,10 @@ El código se organiza en dos archivos principales: `main.c` y `filtros_img.h`. 
 ### **Filtros Aplicados:**
 
 1. **Escala de Grises (`to_grayscale`)**:
+
 Este filtro convierte una imagen en formato BMP a escala de grises. La conversión se realiza utilizando la fórmula ponderada de luminosidad:
 
-`gray = 0.21R + 0.72G + 0.07*B`
+`gray = 0.21R + 0.72G + 0.07B`
 
 En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
 
