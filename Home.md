@@ -198,4 +198,4 @@ Uno de los aspectos más interesantes que observer fue diseñar una arquitectura
 
 Además, la integración de una GUI en PyQt5 mejoró la experiencia de usuario y me permitió trabajar en la interoperabilidad entre Python y C, manteniendo la interfaz responsiva pese al procesamiento en segundo plano. Como estudiante, este proyecto me ayudó a consolidar habilidades técnicas, pero también a desarrollar una perspectiva más crítica sobre la toma de decisiones en arquitectura de sistemas, priorizando rendimiento, consumo energético y escalabilidad.
 
-POr tal razón, durenta este proyecto aprendí que los sistemas distribuidos locales bien diseñados son una alternativa viable y poderosa para tareas de procesamiento intensivo, y mtivado con seguir perfeccionando este tipo de soluciones en proyectos futuros.
+Por tal razón, durenta este proyecto aprendí que los sistemas distribuidos locales bien diseñados son una alternativa viable y poderosa para tareas de procesamiento intensivo, y mtivado con seguir perfeccionando este tipo de soluciones en proyectos futuros.
