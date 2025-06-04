@@ -6,9 +6,9 @@
 ** 4 de Junio de 2025**
 
 **Integrantes del Equipo**
-José Juan Irene Cervantes - A01736671
-Luis Ángel Cruz García - A01736345
-Christian Raúl Jiménez Hernández - A01736302
+- José Juan Irene Cervantes - A01736671
+- Luis Ángel Cruz García - A01736345
+- Christian Raúl Jiménez Hernández - A01736302
 
 ---
 
