@@ -188,7 +188,14 @@ La implementación de este sistema distribuido demostró que, utilizando recurso
 
 El sistema, tal como está implementado, cumple con los objetivos de rendimiento y eficiencia, demostrando que la **computación distribuida local** puede ser una alternativa viable y económica frente a soluciones en la nube, especialmente en tareas de procesamiento intensivo de imágenes.
 
-##Reflexiones individuales
+## **Reflexiones individuales**
 
-Christian Raul Jimenez Hernandez
+***Christian Raul Jimenez Hernandez***
 
+En mi criterio, este proyecto representó un verdadero reto técnico integrar conocimientos de programación paralela, sistemas distribuidos y diseño de interfaces gráficas. Al desarrollar un sistema capaz de procesar imágenes BMP de gran formato mediante MPI y OpenMP, aprendí no solo a coordinar nodos y procesos, sino también a optimizar recursos según las capacidades de cada maquina.
+
+Uno de los aspectos más interesantes que observer fue diseñar una arquitectura eficiente que distribuyera tareas en función del rendimiento de cada nodo. El uso de logs detallados y métricas de desempeño permitió evaluar con precisión la mejora obtenida frente a soluciones secuenciales, y comprobar que un sistema local bien diseñado puede competir en eficiencia con servicios en la nube como AWS, pero con un costo operativo significativamente menor.
+
+Además, la integración de una GUI en PyQt5 mejoró la experiencia de usuario y me permitió trabajar en la interoperabilidad entre Python y C, manteniendo la interfaz responsiva pese al procesamiento en segundo plano. Como estudiante, este proyecto me ayudó a consolidar habilidades técnicas, pero también a desarrollar una perspectiva más crítica sobre la toma de decisiones en arquitectura de sistemas, priorizando rendimiento, consumo energético y escalabilidad.
+
+POr tal razón, durenta este proyecto aprendí que los sistemas distribuidos locales bien diseñados son una alternativa viable y poderosa para tareas de procesamiento intensivo, y mtivado con seguir perfeccionando este tipo de soluciones en proyectos futuros.
