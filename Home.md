@@ -3,7 +3,7 @@
 **Tecnológico de Monterrey, Campus Puebla**  
 **Departamento de Computación**  
 **Equipo 4**  
-** 4 de Junio de 2025**
+**4 de Junio de 2025**
 
 **Integrantes del Equipo**
 - José Juan Irene Cervantes - A01736671
