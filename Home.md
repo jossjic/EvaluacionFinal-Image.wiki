@@ -9,11 +9,14 @@
 
 ## **Introducción**
 
-El procesamiento de grandes volúmenes de imágenes de alta resolución, como las que superan los 2000x2000 píxeles, puede ser un desafío significativo en términos de **rendimiento** y **costo**. Las transformaciones comunes, como el desenfoque (blur), la conversión a escala de grises y los espejados horizontales y verticales, requieren una gran cantidad de recursos computacionales, especialmente cuando se trabaja con un conjunto grande de imágenes.
+En esta evaluación final, se desarrolló un **sistema distribuido para procesamiento masivo de imágenes BMP de gran formato** mediante paralelización en múltiples niveles. Este tipo de procesamiento resulta especialmente útil para tareas como la conversión a escala de grises, espejado y desenfoque de imágenes de alta resolución. En un entorno donde las imágenes superan los 2000x2000 píxeles, el tiempo y la cantidad de recursos necesarios para ejecutar estas transformaciones se incrementan significativamente.
 
-Este proyecto tiene como objetivo **demostrar la viabilidad de un sistema distribuido utilizando recursos locales de cómputo**, para realizar procesamiento intensivo de imágenes, utilizando **MPI** para la distribución de tareas y **OpenMP** para paralelizar las operaciones dentro de cada nodo. De este modo, se evita el uso de costosos servicios en la nube, como **AWS**, y se optimizan los costos de operación.
+El proyecto tuvo como objetivo explorar cómo un **sistema distribuido** basado en **tres equipos conectados por red Ethernet** puede manejar eficientemente cargas de trabajo intensivas en cómputo. En este entorno, se distribuyen las tareas de procesamiento entre un **nodo maestro** y **nodos esclavos**, maximizando el aprovechamiento de los recursos de cada máquina. En particular, se utilizó **MPI** para la distribución de tareas entre los nodos y **OpenMP** para paralelizar las operaciones dentro de cada nodo.
 
-El sistema distribuido se basa en **tres equipos conectados por red**, que emulan un **clúster de computadoras heterogéneas**. Cada uno de estos equipos realiza diferentes tareas en paralelo, maximizando el uso de los recursos disponibles. Además, se implementó una interfaz gráfica en **PyQt5** que facilita al usuario la interacción con el sistema y le permite monitorear el progreso y los resultados del procesamiento de imágenes.
+Además de la implementación del sistema distribuido, se desarrolló una **interfaz gráfica** en **PyQt5** para facilitar la interacción del usuario con el sistema. La GUI permite a los usuarios seleccionar las imágenes a procesar, configurar el tamaño del kernel para el filtro **blur** y monitorear el progreso de la ejecución, incluyendo métricas clave de rendimiento como el tiempo estimado de procesamiento y las métricas globales del sistema.
+
+Este proyecto no solo explora las capacidades de paralelización en entornos locales, sino que también permite demostrar que, en tareas de procesamiento intensivo como este caso, un sistema distribuido local puede ofrecer **rendimiento competitivo** frente a soluciones en la nube como **AWS**, con la ventaja añadida de un **menor costo operativo**.
+
 
 ---
 
