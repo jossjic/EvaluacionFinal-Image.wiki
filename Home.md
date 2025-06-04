@@ -68,6 +68,8 @@ El código se organiza en dos archivos principales: `main.c` y `filtros_img.h`. 
 1. **Escala de Grises (`to_grayscale`)**:
 Este filtro convierte una imagen en formato BMP a escala de grises. La conversión se realiza utilizando la fórmula ponderada de luminosidad:
 
+`gray = 0.21R + 0.72G + 0.07*B`
+
 En este filtro, cada píxel de la imagen se lee y se calcula su valor en escala de grises. Luego, los valores RGB de cada píxel se actualizan con este valor gris. Este proceso se realiza para toda la imagen, y los resultados se escriben en una nueva imagen BMP.
 
 2. **Espejo Horizontal a Color (`mirror_horizontal_color`)**:
@@ -104,15 +106,12 @@ Este enfoque modular permite aplicar distintas transformaciones a cada imagen de
 Se utilizan dos scripts esenciales para optimizar la gestión de archivos y la ejecución del procesamiento de imágenes:
 
 1. **Script de Compresión de Archivos (`comprimir_destino.sh`)**:  
-   Este script busca archivos `.bmp` en el directorio de destino, los comprime en archivos ZIP en grupos de 10 y elimina los archivos originales tras la compresión exitosa. Todo el proceso se registra en un archivo de log, lo que permite llevar un control del estado de la compresión y detectar errores en el proceso.
+   Este script busca archivos `.bmp` en el directorio de destino, los comprime en archivos ZIP en grupos de 10 y elimina los archivos originales tras la compresión exitosa. Todo el proceso se registra en un archivo de log, lo que permite llevar un control del estado de la compresión y detectar errores en el proceso. Esto con la finalidad de eficientar el alamcenamiento en el nodo maestro.
 
 2. **Script Wrapper para el Procesador de Imágenes (`procesador_wrapper.sh`)**:  
    Este script detecta la arquitectura de la máquina (x86 o ARM) y ejecuta el binario adecuado para la arquitectura del sistema. Si la arquitectura no es reconocida, el script muestra un error y termina la ejecución. Esto garantiza que el sistema de procesamiento de imágenes se ejecute correctamente en nodos con diferentes arquitecturas.
 
 Ambos scripts automatizan tareas clave, mejorando la eficiencia y la gestión del sistema de procesamiento de imágenes distribuido.
-
-
-Dentro del nodo maestro
 
 ### **Manejo de Archivos y Logs:**
 
