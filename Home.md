@@ -208,3 +208,11 @@ En mi opinión, este fue un proyecto bastante interesante. Al inicio se sentía 
 Lo que más disfruté fue combinar distintas áreas de la computación que pocas veces se trabajan en conjunto: desde la programación paralela con OpenMP, hasta la comunicación entre nodos usando MPI, pasando por la virtualización de sistemas y el manejo de archivos mediante scripts en bash. Fue un proyecto divertido y retador, especialmente por la parte de la coordinación entre nodos y el control de cargas de trabajo según la capacidad de cada máquina.
 
 Me hubiera gustado tener la oportunidad de escalar este sistema a un entorno más amplio, con más computadoras y diferentes tipos de tareas, no solo procesamiento de imágenes. Creo que este tipo de arquitectura distribuida tiene un gran potencial para ser aplicada en otras áreas, como simulaciones científicas, análisis de datos o sistemas de recomendación. Este proyecto reforzó mi interés por seguir explorando el campo de los sistemas distribuidos y la computación paralela.
+
+Luis Angel Cruz García
+
+El proyecto abarcó diferentes temas, por lo que fue retador y dejó un gran aprendizaje, desde la primera parte de transformaciones locales paralelizadas, hasta pasar a un sistema distribuido, comprendí diferentes conceptos, como transformaciones hechas desde un nivel más bajo de código, hasta comprender la conexión de varias computadoras y poder controlar el proceso desde una interfaz gráfica.
+
+Sin dejar de lado que pude notar el impacto de las características de hardaware de los equipos de manera más directa, buscando maneras de aprovechar dichas características al máximo.
+
+Por último, quiero mencionar que el uso de máquinas virtuales y dispositivos de redes, me ayudar a reforzar otras áreas de estudio, como lo es el uso de Linux y la correcta conexión entre dispositivos a través de una red. En cuanto a trabajo a futuro, se podría escalar el proyecto a utilizar sistemas en la nube o aumentar el número de computadoras conectadas, para de esta manera, también poder incrementar la carga y disminuir los tiempos.
