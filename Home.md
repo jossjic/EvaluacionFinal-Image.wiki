@@ -38,6 +38,8 @@ La solución se descompone en tres grandes componentes principales:
    - **Distribución de tareas**: Las imágenes se distribuyen entre los nodos para su procesamiento en paralelo.
    - **Paralelización de transformaciones**: Mediante **OpenMP**, se paralelizan los filtros (escala de grises, espejado y desenfoque) sobre cada imagen, aprovechando al máximo los recursos de cada nodo.
    - **Manejo de recursos**: Utilizando **NFS**, se comparte un directorio común entre los nodos, y **OpenSSH** garantiza una conexión segura entre ellos.
+   - **Manejo de fallas**: Al momento de perder la conexión con alguno de los dispositivos, el programa se detiene.
+
 
 2. **Interfaz Gráfica (Python, PyQt5)**:
    La interfaz gráfica fue desarrollada en **Python** utilizando **PyQt5** para proporcionar una forma fácil y amigable de interactuar con el sistema. A través de la GUI, el usuario puede:
